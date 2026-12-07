@@ -1,0 +1,77 @@
+# Safe MarketUniverses: registered experiments on routing human review
+
+**Status at this commit (December 7, 2026): the plan and code of Experiment 1 are public and frozen. No model response has been requested as of this commit.** Results, when they exist, are added in later commits and never by editing the registered files.
+
+A three-role LLM committee forecasts from a packet of market readings. A human can review one decision in four. Which of the committee's signals should choose that decision? This repository registers each experiment on that question before any committee response for it exists. Experiment 1 is registered in this commit.
+
+No human takes part in these experiments. Human review is the scenario the flag is meant to serve. The market outcomes were already realized when the plan was frozen, and label statistics were computed before the freeze (plan section 12). The registration is prospective only with respect to the model's votes.
+
+## Experiment 1: natural errors (registered in this commit)
+
+When exactly one of four forecasts must be flagged, how many additional incorrect committee forecasts per 100 flags does the committee's own uncertainty score identify, compared with flagging one of the four at random?
+
+| | |
+|---|---|
+| Plan | [`report/human_free_study_v2/analysis_plan.md`](report/human_free_study_v2/analysis_plan.md) |
+| Cohort | 120 four-decision episodes, 480 forecasts, 1,440 requested votes (three role prompts) |
+| Model | one pinned snapshot, `gpt-5.4-mini-2026-03-17`; its documented knowledge cutoff (August 31, 2025) is 274 days before the first decision |
+| Ground truth | the realized close-to-close change over four trading sessions |
+| Decision rule | a cluster-robust t interval over the 16 market start dates, with a fixed smallest effect of interest of +10 wrong forecasts per 100 flags |
+| Manifest digest | `ccfdae08015757abc37304b47d7f85790bfde4d6386859996c803f4ad90af87e` |
+| Commitment digest | `d2efe3122d982f2300f0e2c62077c0e1a112374183cee9e4e2f883439c75b480` (see [`COMMITMENT.md`](COMMITMENT.md)) |
+
+Each prompt shows 13 market ratio fields, 8 tool reading fields, 3 tool status strings and three mandate fields. Trailing P/E is empty in every case, so 12 ratios and 7 readings carry values. Ticker, dates, prices and volumes are withheld. Volatility and range features can still narrow the issuer, and the plan states that limit.
+
+One decision in each episode carries a planted alteration (a removed RSI reading, or five points added to the trend spread), cycled through all four positions and both kinds. The target scored is still the committee's forecast error against the market, and a clean-only contrast drops the altered decision.
+
+## Experiment 2: planted evidence faults (to be registered in a later commit)
+
+Experiment 1's label is one noisy price path, and its interval treats the 16 start dates as independent blocks. It is sized to rule out a gain of 10 or more wrong forecasts per 100 flags when the true effect is zero, with probability 0.88 to 0.91, and it has about even odds of detecting a gain of 6 (plan section 7). A second experiment on the same 120 episodes asks a question with a checkable answer: when one decision's evidence carries a fault assigned at random, do the committee's signals send the reviewer there? Its plan, code and digest will be added here before its first model request and before Experiment 1 is scored. Experiment 1's own README states that scoring order.
+
+## History
+
+- **April 2026.** A class assignment (Carnegie Mellon, 94-815 Agentic Technologies): LLM strategy agents read the same market data, disagree, and an evaluator explains the disagreement.
+- **June 2026.** The assignment grew into a 120-episode benchmark with a report stating that agent confidence was no better than chance at selecting decisions for human review.
+- **December 5, 2026.** The author withdrew that study. Its replay exposed a prior four-session outcome in 360 of 480 decision inputs, and 348 of its 480 decisions were dated on or before the documented knowledge cutoff of the model its release names, with ticker and date shown. Its repository is archived privately. No result of that study is used as evidence here. The frozen files quote its numbers to say what was withdrawn and why. The plan also takes two planning inputs from its run: the vote distributions in the power simulation (section 7) and the average output length in the cost estimate (section 10).
+- **December 7, 2026.** This redesign: decisions after the cutoff, no identifiers and no prior outcome in any input, randomized balanced alterations, trivial comparators reported beside the model, and the plan public before the first response.
+
+The dates and the course are the author's account. The frozen plan does not record them.
+
+## What "registered" means here
+
+- The experiment's folder is frozen. `manifest.json` lists a SHA-256 for every other file in it, `manifest.sha256` seals the manifest, and the manifest digest above identifies it. `FREEZE_DIGESTS_v2.sha256` lists every frozen file, public or private, and the commitment digest is the SHA-256 of that list.
+- This commit is the public record. A git timestamp is set by the committer, so the outside evidence of time is an RFC 3161 timestamp on the commitment digest, issued by DigiCert at 2026-12-07T08:39:23Z and stored in [`rfc3161/`](rfc3161/). The collector writes this commit's address into the first entry of its hash-chained attempts log, and the provider's own records date the first request.
+- Files under `outputs/` (the cohort's `protocol.json`, the case roster, the price bars, the acquisition and review records, and later the logs) are private and appear here as hashes. The price bars (Alpaca SIP daily bars) stay private, and a replicator can download them again. A fresh download may differ in bytes, so a replication is accepted when the per-case labels match (plan section 14). Per-case labels are published with the results. The `reviewer/` and `pre_vote_review/` entries in the digest list are the unused human-review packets of the parent protocol and the records of the pre-vote review. No human review response was collected.
+- Collection rules: every response must come from the pinned model snapshot or the run aborts. The first valid response to a request is final. Every attempt is logged. A vote that cannot be obtained after five response-level failures, or five transport-level failures, is recorded as missing and never given a default. Nothing is scored before the collection seal.
+
+## Reading the frozen files
+
+Frozen files are never edited, so some of their wording is out of date. This section says where.
+
+- **Revision 1.** `report/human_free_study/` is the first revision of this plan. Revision 2 superseded it before any vote, and its plan still calls itself the active protocol. Two of its prose files are withheld from this tree: `research_brief.md`, a cover note, and the folder `README.md` that points to it. They are withheld because they were written for a private reader. Neither is part of the registered plan, and both are listed by hash in revision 1's manifest and in the digest list, so a later release can be checked. Revision 2's README says revision 1 stays "byte for byte"; that holds for the author's working repository and, here, for every file except those two.
+- **Parent protocol.** The parent protocol (`73f2c674…`) is the cohort's private `protocol.json`: the roster, the price hashes and the hashes of the 20 method files. `report/prospective_protocol.md` is its prose description, written when the endpoint was human review. Revision 1 replaced that endpoint. Revision 2 keeps the cohort, prices, roles and model, and replaces revision 1's analysis. The "Delphi review" the description mentions was carried out by AI agents. In that description "v1" means the withdrawn study, never revision 1 of this plan. Its first section lists further defects of that study, and the commit it cites is in the private archive.
+- **Pinned source files.** The parent protocol's digest covers 20 method files: `pyproject.toml`, `report/prospective_protocol.md` and 18 files under `src/`. Revision 2's manifest pins the two `__init__.py` files. All are published unchanged. Some carry text and code paths from the withdrawn study. Experiment 1 computes its uncertainty score with `model_signal_score` in `src/benchmark/oversight_allocation.py`, the same function the withdrawn study used, unchanged. Only that file's statements about the earlier study, including the word "pre-registered", are withdrawn with it, as is the thesis text in `src/benchmark/spec.py`. The scorer also imports helpers from `prospective_review.py` and `prospective_scoring.py`, whose docstrings describe human review, and the docstring of `src/benchmark/prospective.py` still describes a human-review experiment. `src/strategy_agents.py` holds an older prompt builder that shows a ticker. `src/market_data.py` holds an older download path. `pyproject.toml` names a script whose module is not in this tree. Experiment 1 builds its prompts in `src/benchmark/prospective_committee.py`, checks all 1,440 against `report/human_free_study_v2/prompt_register.csv`, and sends them through the pinned `src/llm.py` with the logged client installed in place of its default client. The plan's "correction branch" is a branch of the author's private working repository.
+- **Agents and reviewers.** The plan's launch gate (section 10) is a go vote from each of two AI agent sessions, named `codex` and `fable` in the collector, recorded against the manifest digest in a private folder. The author set that condition. Where the revision 2 plan and its README speak of reviewers, and where section 12 says "people and sessions", they mean AI agent sessions and the author. In section 1, "no model call" means no request to the study model. In the parent protocol and in revision 1, "reviewers" are the human panel that was never convened.
+- **Earlier freezes.** Revision 2 was frozen three times, each with zero votes, and only the last is published. `7dac6bb1…` recorded a transport cap of 20 in `manifest.json` where the plan and the code say 5. The manifest's `corrects` field records that error and the superseded digest. A second agent's independent check found it. `715acfe3…` was set aside while the text was still being written. The reasons for both are in private files listed by hash under `superseded/`. `ccfdae08…` is the registered freeze.
+- **A stale test name.** One test name and one comment in `report/human_free_study_v2/test_v2_collect.py` still say twenty for that cap. The registered value is five (plan section 10, `logged_client.TRANSPORT_CAP`, `manifest.json`).
+
+## Verify offline
+
+With Python 3.11 or later, the dependencies pinned in `pyproject.toml` and its `dev` extra installed:
+
+```sh
+PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report tests
+shasum -a 256 FREEZE_DIGESTS_v2.sha256
+grep -v "  outputs/" FREEZE_DIGESTS_v2.sha256 | grep -v -e "human_free_study/research_brief.md" -e "human_free_study/README.md" | shasum -a 256 -c -
+openssl ts -verify -data FREEZE_DIGESTS_v2.sha256 -in rfc3161/FREEZE_DIGESTS_v2.tsr -CAfile "$(python -m certifi)"
+```
+
+The second command prints the commitment digest. The third checks the 53 public frozen files. The fourth checks the timestamp against a root certificate bundle (any bundle holding DigiCert Trusted Root G4 works). The commands in revision 2's README assume the author's environment and the private cohort, so use the ones above. The tests in `report/human_free_study_v2/` unset provider keys and block every socket. Tests that need the private cohort folder are skipped where it is absent (179 pass and 8 are skipped in this tree). The skipped ones include the point-in-time and no-identifier checks on the real cohort.
+
+## Limits stated in advance
+
+One pinned model snapshot plays all three roles. The outcome label is one realized price path. Nothing here measures human reviewers, and nothing here is a training result. A null or negative result receives the same reporting as a positive one.
+
+## Authorship
+
+Pablo Zavala directs the study and decides every model call, registration and publication. AI coding agents (OpenAI Codex and Anthropic Claude Code sessions) wrote most of the code, tests and protocol text under his direction and reviewed each other's work. The revision 2 README records which session wrote which revision.
