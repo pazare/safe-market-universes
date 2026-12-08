@@ -24,16 +24,17 @@ Each prompt shows 13 market ratio fields, 8 tool reading fields, 3 tool status s
 
 One decision in each episode carries a planted alteration (a removed RSI reading, or five points added to the trend spread), cycled through all four positions and both kinds. The target scored is still the committee's forecast error against the market, and a clean-only contrast drops the altered decision.
 
-### Experiment 1, second-model arm (registered in this commit)
+### Experiment 1, second-model arm (registered December 8, 2026; corrected revision in commit after `ec35c66`)
 
 The same cohort, prompts and analysis on `gpt-6-luna`, the model Experiment 2's refusal gate pinned, with a refusal rule from the start (a refused request is a missing vote, final; the seventh refusal stops the arm) and a recall gate of 48 requests before the first vote. The primary arm on `gpt-5.4-mini` stays the primary arm whatever either arm shows.
 
 | | |
 |---|---|
 | Plan | [`report/human_free_study_v2_second_model/analysis_plan.md`](report/human_free_study_v2_second_model/analysis_plan.md), which states only what differs from the primary plan beside it |
-| Manifest digest | `3aefa0f40d06c8347d3f9b6029ad9087109508de549f0304fd46147fffc76fcd` |
-| Commitment digest | `3346532ddb87171e78c8d6719a456a407396305f8fbbf88c72e1a3813eccba16` (see [`COMMITMENT_second_model.md`](COMMITMENT_second_model.md)) |
-| Outside timestamp | RFC 3161, DigiCert, 2026-12-08T02:00:03Z, on the digest list, in [`rfc3161/`](rfc3161/) |
+| Manifest digest | `7765aad8ec1293e7a362fdabbfbf5da5e8264df140fa51cdf703f856318b682e` (revision r2) |
+| Commitment digest | `5d041300cd7dc56443ef3120aa1bb4b2fc656cec2a3926cfb5d60136f399508e` (see [`COMMITMENT_second_model.md`](COMMITMENT_second_model.md)) |
+| Outside timestamp | RFC 3161, DigiCert, 2026-12-08T07:51:58Z, on the digest list (`rfc3161/FREEZE_DIGESTS_v2_second_model_r2.tsr`) |
+| Correction | Before any request, a reviewing agent session's go vote found that the first freeze (`3aefa0f4…`, commit `1b01871`, timestamp 02:00:03Z) could undercount the spend of retried requests. This revision fixes that, adds the reviewer's test, and records the superseded freeze in its manifest and digest list. The arm has sent no request. |
 
 ## Experiment 2: planted evidence faults (registered December 8, 2026, commit `afa08be`; results in `report/planted_fault_study_results/`)
 
@@ -99,10 +100,10 @@ Experiment 1's second-model arm, in its own call (its modules share names with t
 PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report/human_free_study_v2_second_model
 shasum -a 256 FREEZE_DIGESTS_v2_second_model.sha256
 grep -v "  outputs/" FREEZE_DIGESTS_v2_second_model.sha256 | shasum -a 256 -c -
-openssl ts -verify -data FREEZE_DIGESTS_v2_second_model.sha256 -in rfc3161/FREEZE_DIGESTS_v2_second_model.tsr -CAfile "$(python -m certifi)"
+openssl ts -verify -data FREEZE_DIGESTS_v2_second_model.sha256 -in rfc3161/FREEZE_DIGESTS_v2_second_model_r2.tsr -CAfile "$(python -m certifi)"
 ```
 
-The second command prints the commitment digest above, the third checks the 24 public frozen files of the arm, and the fourth checks the timestamp. Tests that need the private cohort are skipped where it is absent (161 pass and 8 are skipped in this tree).
+The second command prints the commitment digest above, the third checks the 25 public frozen files of the arm, and the fourth checks the timestamp. Tests that need the private cohort are skipped where it is absent (164 pass and 8 are skipped in this tree).
 
 Experiment 2, in its own call:
 

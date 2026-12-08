@@ -159,18 +159,20 @@ def held_requests(events: list, *, final_usage=None, origin_ok: bool = True) -> 
     """HTTP requests of one attempt whose billing is unknown. Each keeps a hold at the ceiling price.
 
     Held: a request with no HTTP response; a 408, 409 or 5xx response, since a model run may
-    have preceded it; a 2xx response without metered usage; a 2xx response from the wrong
-    snapshot or project, whose price is not the registered one. Not held: a 429 or another
-    4xx, which the provider refuses before any model run, and a 2xx with metered usage,
-    which is charged at its logged cost.
+    have preceded it; every 2xx response of the attempt except the one whose usage was read
+    and metered from the registered model and project. An SDK retry after a timeout while
+    reading a 2xx body leaves one such response per physical request, and each may be billed,
+    so each holds on its own (correction of 3aefa0f4, found by the Codex thread). Not held: a
+    429 or another 4xx, and the one 2xx with metered usage, which is charged at its logged cost.
     """
     requests = sum(event.get("event") == "request" for event in events)
     responses = [event for event in events if event.get("event") == "response"]
     held = max(0, requests - len(responses))
     held += sum(event["status"] in HELD_STATUSES or event["status"] >= 500 for event in responses)
     answered = [event for event in responses if 200 <= event["status"] < 300]
-    if answered and (not usage_is_metered(final_usage) or not origin_ok):
-        held += 1
+    held += len(answered)
+    if answered and origin_ok and usage_is_metered(final_usage):
+        held -= 1                    # Only the single metered response settles one physical request.
     return held
 
 

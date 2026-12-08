@@ -27,6 +27,9 @@ def test_registered_model_prices_and_bounds():
     assert reachable < logged_client.AUTHORIZED_TOTAL
     assert collect_logged.DEFAULT_WORKERS == collect_logged.MAX_WORKERS == 4 and logged_client.MAX_PROVIDER_REFUSALS == 7
     assert CUTOFF_MARGIN_FROM == "2026-07-07"
+    import recall_gate
+
+    assert recall_gate.ALLOWS_COLLECTION == ("passed",)
 
 
 def write_protocols(tmp_path, monkeypatch, *, change=None, same_model=False):

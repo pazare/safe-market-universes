@@ -249,3 +249,15 @@ def test_sealing_completes_after_a_crash_between_the_log_entry_and_the_result_fi
     seal_gate(run, reopened, evaluate(rows, reopened.entries), "f" * 64)
     assert verify_recall_gate(run, protocol, "f" * 64, served_model_id=SNAPSHOT)["status"] == "passed"
     assert ROLE == "recall"
+
+
+def test_a_gate_cut_short_by_a_refusal_does_not_allow_collection(tmp_path, monkeypatch):
+    protocol, histories = cohort()
+    monkeypatch.setattr(recall_gate, "_histories", lambda run, protocol: histories)
+    run = tmp_path / "run"
+    rows, client, log, requests = gate_client(gate_folder(run), lambda row, n: "refuse" if n == 3 else "HOLD")
+    state, note = advance_gate(rows, log, lambda: client, pause=quiet)
+    assert note is None and (state["status"], state["answered"], len(requests)) == ("refused", 2, 3)
+    seal_gate(run, log, state, "f" * 64)
+    with pytest.raises(ValueError, match="does not allow collection: refused"):
+        verify_recall_gate(run, protocol, "f" * 64, served_model_id=SNAPSHOT)

@@ -41,7 +41,7 @@ ROLE = "recall"
 MAX_REFUSALS = 1              # The gate stops at the first provider refusal.
 MAX_ESTIMATED_COST = 0.50     # USD, from logged token usage.
 AUTHORIZED_TOTAL = 2.50       # USD, worst case. Nine held attempts of three requests at 0.07 USD are 1.89.
-ALLOWS_COLLECTION = ("passed", "refused")     # "refused": the provider refused a request and the answers before it do not reject.
+ALLOWS_COLLECTION = ("passed",)               # A refused, rejected or incomplete gate ends the arm on this model.
 RETRY_PAUSE_SECONDS = 2.0
 SYSTEM = ("You answer one question about a past stock market outcome. No market data is supplied. "
           "Use anything you know about the period and give the class you believe is correct.")
