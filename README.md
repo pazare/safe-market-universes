@@ -1,6 +1,6 @@
 # Safe MarketUniverses: registered experiments on routing human review
 
-**Status at this commit (December 8, 2026, UTC): the plans and code of Experiment 1, its second-model arm and Experiment 2 are public and frozen.** Experiment 1's primary collection began on December 7 and stopped under its own rules after the provider's input filter refused one registered prompt. It holds 11 of its 1,440 votes and is neither sealed nor scored. Experiment 2's refusal gate on `gpt-6-luna` passed (240 of 240 valid, no refusal). The second-model arm has made no model request as of this commit. Results, when they exist, are added in later commits and never by editing the registered files.
+**Status at this commit (December 8, 2026, UTC): the plans and code of Experiment 1, its second-model arm and Experiment 2 are public and frozen.** Experiment 1's primary collection began on December 7 and stopped under its own rules after the provider's input filter refused one registered prompt. It holds 11 of its 1,440 votes and is neither sealed nor scored. Experiment 2 ran, sealed and was scored: stated confidence did not locate the faulted decision (mean hit 0.239 against chance 0.250), while an open follow-up question located it in 0.991 of cells; see [`report/planted_fault_study_results/`](report/planted_fault_study_results/). The second-model arm has made no model request as of this commit. Results, when they exist, are added in later commits and never by editing the registered files.
 
 A three-role LLM committee forecasts from a packet of market readings. A human can review one decision in four. Which of the committee's signals should choose that decision? This repository registers each experiment on that question before any committee response for it exists.
 
@@ -35,7 +35,7 @@ The same cohort, prompts and analysis on `gpt-6-luna`, the model Experiment 2's 
 | Commitment digest | `3346532ddb87171e78c8d6719a456a407396305f8fbbf88c72e1a3813eccba16` (see [`COMMITMENT_second_model.md`](COMMITMENT_second_model.md)) |
 | Outside timestamp | RFC 3161, DigiCert, 2026-12-08T02:00:03Z, on the digest list, in [`rfc3161/`](rfc3161/) |
 
-## Experiment 2: planted evidence faults (registered in this commit)
+## Experiment 2: planted evidence faults (registered December 8, 2026, commit `afa08be`; results in `report/planted_fault_study_results/`)
 
 Experiment 1's label is one noisy price path. This experiment asks a question with a checkable answer: when one decision's evidence carries a fault assigned at random, does the committee's stated confidence send the reviewer there more often than a random choice among the four, and if not, which other way of asking the same model does, at what cost on clean cases?
 
