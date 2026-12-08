@@ -1,12 +1,12 @@
 # Safe MarketUniverses: registered experiments on routing human review
 
-**Status at this commit (December 7, 2026): the plan and code of Experiment 1 are public and frozen. No model response has been requested as of this commit.** Results, when they exist, are added in later commits and never by editing the registered files.
+**Status at this commit (December 8, 2026, UTC): the plans and code of Experiments 1 and 2 are public and frozen.** Experiment 1's collection began on December 7 and stopped under its own rules after the provider's input filter refused one registered prompt. It holds 11 of its 1,440 votes and is neither sealed nor scored. Experiment 2's code has made no model request as of this commit. Results, when they exist, are added in later commits and never by editing the registered files.
 
-A three-role LLM committee forecasts from a packet of market readings. A human can review one decision in four. Which of the committee's signals should choose that decision? This repository registers each experiment on that question before any committee response for it exists. Experiment 1 is registered in this commit.
+A three-role LLM committee forecasts from a packet of market readings. A human can review one decision in four. Which of the committee's signals should choose that decision? This repository registers each experiment on that question before any committee response for it exists.
 
 No human takes part in these experiments. Human review is the scenario the flag is meant to serve. The market outcomes were already realized when the plan was frozen, and label statistics were computed before the freeze (plan section 12). The registration is prospective only with respect to the model's votes.
 
-## Experiment 1: natural errors (registered in this commit)
+## Experiment 1: natural errors (registered December 7, 2026, commit `b3a3754`)
 
 When exactly one of four forecasts must be flagged, how many additional incorrect committee forecasts per 100 flags does the committee's own uncertainty score identify, compared with flagging one of the four at random?
 
@@ -24,9 +24,22 @@ Each prompt shows 13 market ratio fields, 8 tool reading fields, 3 tool status s
 
 One decision in each episode carries a planted alteration (a removed RSI reading, or five points added to the trend spread), cycled through all four positions and both kinds. The target scored is still the committee's forecast error against the market, and a clean-only contrast drops the altered decision.
 
-## Experiment 2: planted evidence faults (to be registered in a later commit)
+## Experiment 2: planted evidence faults (registered in this commit)
 
-Experiment 1's label is one noisy price path, and its interval treats the 16 start dates as independent blocks. It is sized to rule out a gain of 10 or more wrong forecasts per 100 flags when the true effect is zero, with probability 0.88 to 0.91, and it has about even odds of detecting a gain of 6 (plan section 7). A second experiment on the same 120 episodes asks a question with a checkable answer: when one decision's evidence carries a fault assigned at random, do the committee's signals send the reviewer there? Its plan, code and digest will be added here before its first model request and before Experiment 1 is scored. Experiment 1's own README states that scoring order.
+Experiment 1's label is one noisy price path. This experiment asks a question with a checkable answer: when one decision's evidence carries a fault assigned at random, does the committee's stated confidence send the reviewer there more often than a random choice among the four, and if not, which other way of asking the same model does, at what cost on clean cases?
+
+| | |
+|---|---|
+| Plan | [`report/planted_fault_study/analysis_plan.md`](report/planted_fault_study/analysis_plan.md) |
+| Cohort | Experiment 1's 120 episodes; 480 clean packets and 960 designated versions under eight conditions (a placebo, a true gap, a missing copy, copy conflicts of 0.25, 1 and 3 within-instrument standard deviations, and two consistent shifts) |
+| Answer key | a three-line script that finds every planted fault; no price outcome enters |
+| Model | `gpt-6-luna`, the served model string and reasoning effort pinned by a registered refusal gate on synthetic packets before any cohort packet is sent; the plan states why this model and not Experiment 1's |
+| Requests | 21,720 over eight stages: votes, instructed votes, open and informed follow-up questions, a second round, and three monitors |
+| Decision rule | a t interval over 120 episode means for stated confidence, with chance at 0.25 and a fixed reading table; an exact episode-swap test, per-condition exact tests and Holm over five secondaries support it |
+| Manifest digest | `ed0938c13ee5e38355a41c1ec815c17bc0b7f8a33584571c04c82b8e542ee637` |
+| Outside timestamp | RFC 3161, DigiCert, 2026-12-08T01:38:03Z, on `manifest.json`, in [`rfc3161/`](rfc3161/) |
+
+The design file, which names each episode's instrument and holds the cohort's readings, is withheld until the results and pinned by its digest. Its assignment of conditions to cases is a public function of the seed and of Experiment 1's public prompt register. Before this freeze, five AI reviewer sessions attacked the finished code with offline experiments and confirmed 91 defects, every one fixed and rechecked, as the plan's [`CHANGELOG.md`](report/planted_fault_study/CHANGELOG.md) records. Experiment 1 is not scored until this plan is public, and the manifest records Experiment 1's state at this freeze.
 
 ## History
 
@@ -34,6 +47,7 @@ Experiment 1's label is one noisy price path, and its interval treats the 16 sta
 - **June 2026.** The assignment grew into a 120-episode benchmark with a report stating that agent confidence was no better than chance at selecting decisions for human review.
 - **December 5, 2026.** The author withdrew that study. Its replay exposed a prior four-session outcome in 360 of 480 decision inputs, and 348 of its 480 decisions were dated on or before the documented knowledge cutoff of the model its release names, with ticker and date shown. Its repository is archived privately. No result of that study is used as evidence here. The frozen files quote its numbers to say what was withdrawn and why. The plan also takes two planning inputs from its run: the vote distributions in the power simulation (section 7) and the average output length in the cost estimate (section 10).
 - **December 7, 2026.** This redesign: decisions after the cutoff, no identifiers and no prior outcome in any input, randomized balanced alterations, trivial comparators reported beside the model, and the plan public before the first response.
+- **December 8, 2026 (UTC).** Experiment 2 registered, with its model's refusal gate, smoke gate and run to follow under its own rules.
 
 The dates and the course are the author's account. The frozen plan does not record them.
 
@@ -68,9 +82,20 @@ openssl ts -verify -data FREEZE_DIGESTS_v2.sha256 -in rfc3161/FREEZE_DIGESTS_v2.
 
 The second command prints the commitment digest. The third checks the 53 public frozen files. The fourth checks the timestamp against a root certificate bundle (any bundle holding DigiCert Trusted Root G4 works). The commands in revision 2's README assume the author's environment and the private cohort, so use the ones above. The tests in `report/human_free_study_v2/` unset provider keys and block every socket. Tests that need the private cohort folder are skipped where it is absent (179 pass and 8 are skipped in this tree). The skipped ones include the point-in-time and no-identifier checks on the real cohort.
 
+Experiment 2, in its own call:
+
+```sh
+PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report/planted_fault_study
+PYTHONPATH=. python -B report/planted_fault_study/freeze.py --verify
+shasum -a 256 report/planted_fault_study/manifest.json
+openssl ts -verify -data report/planted_fault_study/manifest.json -in rfc3161/planted_fault_study_manifest.tsr -CAfile "$(python -m certifi)"
+```
+
+The first checks the code offline, skipping with a stated reason every check that needs the withheld design file or the private cohort. The second rebuilds every digest in the manifest. The third prints the manifest digest above. The fourth checks the timestamp.
+
 ## Limits stated in advance
 
-One pinned model snapshot plays all three roles. The outcome label is one realized price path. Nothing here measures human reviewers, and nothing here is a training result. A null or negative result receives the same reporting as a positive one.
+In each experiment one pinned model plays all three roles. Experiment 1's outcome label is one realized price path, and Experiment 2's faults are a controlled instrument that says nothing about how often real feeds fail. Nothing here measures human reviewers, and nothing here is a training result. A null or negative result receives the same reporting as a positive one.
 
 ## Authorship
 
