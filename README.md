@@ -1,6 +1,6 @@
 # Safe MarketUniverses: registered experiments on routing human review
 
-**Status at this commit (December 8, 2026, UTC): the plans and code of Experiments 1 and 2 are public and frozen.** Experiment 1's collection began on December 7 and stopped under its own rules after the provider's input filter refused one registered prompt. It holds 11 of its 1,440 votes and is neither sealed nor scored. Experiment 2's code has made no model request as of this commit. Results, when they exist, are added in later commits and never by editing the registered files.
+**Status at this commit (December 8, 2026, UTC): the plans and code of Experiment 1, its second-model arm and Experiment 2 are public and frozen.** Experiment 1's primary collection began on December 7 and stopped under its own rules after the provider's input filter refused one registered prompt. It holds 11 of its 1,440 votes and is neither sealed nor scored. Experiment 2's refusal gate on `gpt-6-luna` passed (240 of 240 valid, no refusal). The second-model arm has made no model request as of this commit. Results, when they exist, are added in later commits and never by editing the registered files.
 
 A three-role LLM committee forecasts from a packet of market readings. A human can review one decision in four. Which of the committee's signals should choose that decision? This repository registers each experiment on that question before any committee response for it exists.
 
@@ -23,6 +23,17 @@ When exactly one of four forecasts must be flagged, how many additional incorrec
 Each prompt shows 13 market ratio fields, 8 tool reading fields, 3 tool status strings and three mandate fields. Trailing P/E is empty in every case, so 12 ratios and 7 readings carry values. Ticker, dates, prices and volumes are withheld. Volatility and range features can still narrow the issuer, and the plan states that limit.
 
 One decision in each episode carries a planted alteration (a removed RSI reading, or five points added to the trend spread), cycled through all four positions and both kinds. The target scored is still the committee's forecast error against the market, and a clean-only contrast drops the altered decision.
+
+### Experiment 1, second-model arm (registered in this commit)
+
+The same cohort, prompts and analysis on `gpt-6-luna`, the model Experiment 2's refusal gate pinned, with a refusal rule from the start (a refused request is a missing vote, final; the seventh refusal stops the arm) and a recall gate of 48 requests before the first vote. The primary arm on `gpt-5.4-mini` stays the primary arm whatever either arm shows.
+
+| | |
+|---|---|
+| Plan | [`report/human_free_study_v2_second_model/analysis_plan.md`](report/human_free_study_v2_second_model/analysis_plan.md), which states only what differs from the primary plan beside it |
+| Manifest digest | `3aefa0f40d06c8347d3f9b6029ad9087109508de549f0304fd46147fffc76fcd` |
+| Commitment digest | `3346532ddb87171e78c8d6719a456a407396305f8fbbf88c72e1a3813eccba16` (see [`COMMITMENT_second_model.md`](COMMITMENT_second_model.md)) |
+| Outside timestamp | RFC 3161, DigiCert, 2026-12-08T02:00:03Z, on the digest list, in [`rfc3161/`](rfc3161/) |
 
 ## Experiment 2: planted evidence faults (registered in this commit)
 
@@ -74,13 +85,24 @@ Frozen files are never edited, so some of their wording is out of date. This sec
 With Python 3.11 or later, the dependencies pinned in `pyproject.toml` and its `dev` extra installed:
 
 ```sh
-PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report tests
+PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report/human_free_study report/human_free_study_v2 tests
 shasum -a 256 FREEZE_DIGESTS_v2.sha256
 grep -v "  outputs/" FREEZE_DIGESTS_v2.sha256 | grep -v -e "human_free_study/research_brief.md" -e "human_free_study/README.md" | shasum -a 256 -c -
 openssl ts -verify -data FREEZE_DIGESTS_v2.sha256 -in rfc3161/FREEZE_DIGESTS_v2.tsr -CAfile "$(python -m certifi)"
 ```
 
 The second command prints the commitment digest. The third checks the 53 public frozen files. The fourth checks the timestamp against a root certificate bundle (any bundle holding DigiCert Trusted Root G4 works). The commands in revision 2's README assume the author's environment and the private cohort, so use the ones above. The tests in `report/human_free_study_v2/` unset provider keys and block every socket. Tests that need the private cohort folder are skipped where it is absent (179 pass and 8 are skipped in this tree). The skipped ones include the point-in-time and no-identifier checks on the real cohort.
+
+Experiment 1's second-model arm, in its own call (its modules share names with the primary arm's):
+
+```sh
+PYTHONPATH=. python -B -m pytest -q -p no:cacheprovider report/human_free_study_v2_second_model
+shasum -a 256 FREEZE_DIGESTS_v2_second_model.sha256
+grep -v "  outputs/" FREEZE_DIGESTS_v2_second_model.sha256 | shasum -a 256 -c -
+openssl ts -verify -data FREEZE_DIGESTS_v2_second_model.sha256 -in rfc3161/FREEZE_DIGESTS_v2_second_model.tsr -CAfile "$(python -m certifi)"
+```
+
+The second command prints the commitment digest above, the third checks the 24 public frozen files of the arm, and the fourth checks the timestamp. Tests that need the private cohort are skipped where it is absent (161 pass and 8 are skipped in this tree).
 
 Experiment 2, in its own call:
 
